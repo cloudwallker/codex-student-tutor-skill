@@ -20,8 +20,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python: ['3.9', '3.12']
+        include:
+          # setup-python provides Linux x64 builds of Python 3.9 for Ubuntu 24.04.
+          - {os: ubuntu-24.04, python: '3.9'}
+          - {os: ubuntu-latest, python: '3.12'}
+          - {os: windows-latest, python: '3.9'}
+          - {os: windows-latest, python: '3.12'}
     env:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'

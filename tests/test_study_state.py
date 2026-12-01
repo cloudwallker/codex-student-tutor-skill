@@ -89,6 +89,13 @@ class StudyStateTests(unittest.TestCase):
     def stored(self):
         return json.loads(self.course_path.read_text(encoding="utf-8"))
 
+    def test_due_includes_cutoff_and_excludes_future(self):
+        self.ready()
+        self.record()
+        args = ["due", "--course", "math-5", "--through"]
+        self.assertEqual(self.cli(*args, "2026-10-05")["attempts"], [])
+        self.assertEqual(self.cli(*args, "2026-10-06")["attempts"][0]["attempt_id"], "attempt-1")
+
     def test_init_creates_minimal_profile_and_utf8_paths(self):
         data = self.initialize()
         self.assertEqual(data["profile"], {

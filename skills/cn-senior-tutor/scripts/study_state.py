@@ -352,6 +352,12 @@ class Store:
                 "course": course_id, "topics_count": len(course["topics"]),
                 "attempts_count": len(course["attempts"])}
 
+    def due(self, course_id, through):
+        course = self.course(identifier(course_id, "course"), self.profile())
+        cutoff = through.isoformat()
+        items = [event for event in course["attempts"] if event.get("review_on") and event["review_on"] <= cutoff]
+        return {"course": course_id, "through": cutoff, "attempts": sorted(items, key=lambda item: item["review_on"])}
+
     def show(self, course_id, limit):
         if not 1 <= limit <= 100:
             raise StateError("limit必须是1-100之间的整数。")
@@ -370,13 +376,16 @@ class Store:
 def parser():
     result = JsonArgumentParser(description="本地教材索引与学习证据档案；不自动推断掌握程度。")
     commands = result.add_subparsers(dest="command", required=True, parser_class=JsonArgumentParser)
-    for command in ("init", "update-profile", "course", "record", "show"):
+    for command in ("init", "update-profile", "course", "record", "show", "due"):
         sub = commands.add_parser(command)
         sub.add_argument("--root", required=True, help="显式指定学习数据目录")
         sub.add_argument("--learner", required=True, help="昵称ID，仅ASCII字母数字_-，1-64位")
         if command in ("init", "update-profile"):
             sub.add_argument("--stage", required=True, choices=sorted(STAGES))
             sub.add_argument("--grade", type=int, help="学段内年级：小学1-6，初高中1-3")
+        elif command == "due":
+            sub.add_argument("--course", required=True)
+            sub.add_argument("--through", type=datetime.date.fromisoformat, required=True, help="复习截止日期 YYYY-MM-DD")
         elif command in ("course", "record"):
             sub.add_argument("--course", required=True)
             sub.add_argument("--input", required=True, help="UTF-8 JSON文件，至多256KiB")
@@ -392,6 +401,8 @@ def main(argv=None):
         store = Store(args.root, args.learner)
         if args.command == "init":
             result = store.initialize(args.stage, args.grade)
+        elif args.command == "due":
+            result = store.due(args.course, args.through)
         elif args.command == "update-profile":
             result = store.update_profile(args.stage, args.grade)
         elif args.command in ("course", "record"):
