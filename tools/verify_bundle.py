@@ -72,6 +72,8 @@ def main():
             assert second["status"] == "unchanged"
             next_grade = grade + 1 if grade < (6 if stage == "primary" else 3) else grade
             json.loads(run(state, "update-profile", *common, "--stage", stage, "--grade", next_grade))
+            filtered = json.loads(run(state, "show", *common, "--course", "math-p5", "--topic", "fractions-add"))
+            assert filtered["courses"][0]["attempts_total"] == 1
             resumed = json.loads(run(state, "show", *common, "--course", "math-p5"))
             assert resumed["profile"]["grade"] == next_grade
             assert resumed["courses"][0]["stage"] == "primary"

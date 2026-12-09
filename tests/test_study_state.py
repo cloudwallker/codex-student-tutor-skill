@@ -89,6 +89,13 @@ class StudyStateTests(unittest.TestCase):
     def stored(self):
         return json.loads(self.course_path.read_text(encoding="utf-8"))
 
+    def test_due_includes_cutoff_and_excludes_future(self):
+        self.ready()
+        self.record()
+        args = ["due", "--course", "math-5", "--through"]
+        self.assertEqual(self.cli(*args, "2026-10-05")["attempts"], [])
+        self.assertEqual(self.cli(*args, "2026-10-06")["attempts"][0]["attempt_id"], "attempt-1")
+
     def test_init_creates_minimal_profile_and_utf8_paths(self):
         data = self.initialize()
         self.assertEqual(data["profile"], {
@@ -108,6 +115,19 @@ class StudyStateTests(unittest.TestCase):
         self.assertFalse(self.root.exists())
         data = self.cli("init", "--stage", "junior")
         self.assertIsNone(data["profile"]["grade"])
+
+    def test_topic_history_is_filtered_before_limiting(self):
+        self.payload["topics"].append({**self.payload["topics"][0], "id": "decimals"})
+        self.ready()
+        self.record()
+        self.record({**self.attempt, "attempt_id": "attempt-2", "topic_id": "decimals"})
+        result = self.cli("show", "--course", "math-5", "--topic", "fractions", "--limit", "1")
+        history = result["courses"][0]
+        self.assertEqual([row["id"] for row in history["topics"]], ["fractions"])
+        self.assertEqual(history["attempts_total"], 1)
+        self.assertEqual(history["attempts"][0]["attempt_id"], "attempt-1")
+        self.cli("show", "--topic", "fractions", expected=2)
+        self.cli("show", "--course", "math-5", "--topic", "unknown", expected=2)
 
     def test_root_is_required(self):
         result = subprocess.run([sys.executable, str(SCRIPT), "init", "--learner",
