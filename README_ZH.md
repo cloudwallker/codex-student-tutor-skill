@@ -135,6 +135,10 @@ python -B tools/verify_bundle.py
 
 采用 [MIT 许可证](LICENSE)，© 2026 [cloudwallker](https://github.com/cloudwallker)。每个可独立安装的技能目录都包含相同的 LICENSE。第三方依赖及用户提供的教材、题库和学习记录仍遵循各自的权利与许可。
 
+## 命令行用法
+
+运行 `study_state.py due --root records --learner student --course math --through 2026-12-01` 查看截至指定日期应复习的作答记录，最早到期的排在前面。
+
 按知识点查看教材索引和作答记录。条数上限应用于筛选后的记录。
 
 ```console
