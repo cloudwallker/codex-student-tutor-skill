@@ -134,3 +134,9 @@ python -B tools/verify_bundle.py
 ## 许可证
 
 采用 [MIT 许可证](LICENSE)，© 2026 [cloudwallker](https://github.com/cloudwallker)。每个可独立安装的技能目录都包含相同的 LICENSE。第三方依赖及用户提供的教材、题库和学习记录仍遵循各自的权利与许可。
+
+按知识点查看教材索引和作答记录。条数上限应用于筛选后的记录。
+
+```console
+python tools/study_state.py show --root study-data --learner demo --course math-5 --topic fractions --limit 5
+```

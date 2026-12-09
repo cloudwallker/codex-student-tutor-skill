@@ -134,3 +134,9 @@ The tutoring instructions are original. Their organization and teaching approach
 ## License
 
 Released under the [MIT License](LICENSE), © 2026 [cloudwallker](https://github.com/cloudwallker). Each independently installable skill includes the same LICENSE. Third-party dependencies and user-provided textbooks, question banks and learning records retain their respective rights and licenses.
+
+Show recent attempts for one textbook topic. The limit applies after filtering.
+
+```console
+python tools/study_state.py show --root study-data --learner demo --course math-5 --topic fractions --limit 5
+```

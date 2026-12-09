@@ -109,6 +109,19 @@ class StudyStateTests(unittest.TestCase):
         data = self.cli("init", "--stage", "junior")
         self.assertIsNone(data["profile"]["grade"])
 
+    def test_topic_history_is_filtered_before_limiting(self):
+        self.payload["topics"].append({**self.payload["topics"][0], "id": "decimals"})
+        self.ready()
+        self.record()
+        self.record({**self.attempt, "attempt_id": "attempt-2", "topic_id": "decimals"})
+        result = self.cli("show", "--course", "math-5", "--topic", "fractions", "--limit", "1")
+        history = result["courses"][0]
+        self.assertEqual([row["id"] for row in history["topics"]], ["fractions"])
+        self.assertEqual(history["attempts_total"], 1)
+        self.assertEqual(history["attempts"][0]["attempt_id"], "attempt-1")
+        self.cli("show", "--topic", "fractions", expected=2)
+        self.cli("show", "--course", "math-5", "--topic", "unknown", expected=2)
+
     def test_root_is_required(self):
         result = subprocess.run([sys.executable, str(SCRIPT), "init", "--learner",
                                  "student-1", "--stage", "primary"], capture_output=True)
