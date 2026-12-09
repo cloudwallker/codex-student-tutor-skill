@@ -352,7 +352,9 @@ class Store:
                 "course": course_id, "topics_count": len(course["topics"]),
                 "attempts_count": len(course["attempts"])}
 
-    def show(self, course_id, limit):
+    def show(self, course_id, limit, topic=None):
+        if topic is not None and course_id is None:
+            raise StateError("筛选知识点时须指定课程。")
         if not 1 <= limit <= 100:
             raise StateError("limit必须是1-100之间的整数。")
         profile = self.profile()
@@ -362,6 +364,13 @@ class Store:
         courses = []
         for current in ids:
             course = self.course(current, profile)
+            if topic is not None:
+                topics = [item for item in course["topics"] if item["id"] == topic]
+                if not topics:
+                    raise StateError("该课程未收录指定的知识点。")
+                course = {**course, "topics": topics, "attempts": [
+                    event for event in course["attempts"] if event["topic_id"] == topic
+                ]}
             courses.append({**course, "attempts_total": len(course["attempts"]),
                             "attempts": course["attempts"][-limit:]})
         return {"schema_version": SCHEMA_VERSION, "profile": profile, "courses": courses}
@@ -382,6 +391,7 @@ def parser():
             sub.add_argument("--input", required=True, help="UTF-8 JSON文件，至多256KiB")
         else:
             sub.add_argument("--course")
+            sub.add_argument("--topic", help="仅显示所选课程中该知识点的教材索引和作答")
             sub.add_argument("--limit", type=int, default=10, help="返回最近1-100条作答，默认10")
     return result
 
@@ -400,7 +410,7 @@ def main(argv=None):
             operation = store.merge_course if args.command == "course" else store.append_record
             result = operation(args.course, data)
         else:
-            result = store.show(args.course, args.limit)
+            result = store.show(args.course, args.limit, args.topic)
         print(json.dumps(result, ensure_ascii=False, allow_nan=False))
         return 0
     except StateError as error:

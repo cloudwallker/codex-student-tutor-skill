@@ -20,7 +20,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        # setup-python publishes CPython 3.9 builds for Ubuntu 24.04.
+        os: [ubuntu-24.04, windows-latest]
         python: ['3.9', '3.12']
     env:
       PYTHONUTF8: '1'
