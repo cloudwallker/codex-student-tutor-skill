@@ -144,3 +144,5 @@ python -B tools/verify_bundle.py
 ```console
 python tools/study_state.py show --root study-data --learner demo --course math-5 --topic fractions --limit 5
 ```
+
+给 `due --through 2026-12-01` 加上 `--since 2026-11-25` 可查看一周内的复习安排，起止日都计入。省略起始日会一并列出更早的逾期记录。

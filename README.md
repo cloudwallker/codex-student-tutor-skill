@@ -144,3 +144,5 @@ Show recent attempts for one textbook topic. The limit applies after filtering.
 ```console
 python tools/study_state.py show --root study-data --learner demo --course math-5 --topic fractions --limit 5
 ```
+
+Add `--since 2026-11-25` to a `due --through 2026-12-01` query to plan a week of review. Both dates are inclusive. Omit the start date to include older overdue records.

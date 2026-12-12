@@ -96,6 +96,19 @@ class StudyStateTests(unittest.TestCase):
         self.assertEqual(self.cli(*args, "2026-10-05")["attempts"], [])
         self.assertEqual(self.cli(*args, "2026-10-06")["attempts"][0]["attempt_id"], "attempt-1")
 
+    def test_due_window_includes_both_ends_and_keeps_overdue_history(self):
+        self.ready()
+        self.record()
+        for day in (4, 5, 7):
+            self.record(dict(self.attempt, attempt_id=f"day-{day}", review_on=f"2026-10-0{day}"))
+        before = self.course_path.read_bytes()
+        args = ["due", "--course", "math-5", "--through", "2026-10-06", "--since"]
+        window = self.cli(*args, "2026-10-05")
+        self.assertEqual([a["attempt_id"] for a in window["attempts"]], ["day-5", "attempt-1"])
+        self.assertEqual(len(self.cli(*args, "2026-10-06")["attempts"]), 1)
+        self.cli(*args, "2026-10-07", expected=2)
+        self.assertEqual(self.course_path.read_bytes(), before)
+
     def test_init_creates_minimal_profile_and_utf8_paths(self):
         data = self.initialize()
         self.assertEqual(data["profile"], {
