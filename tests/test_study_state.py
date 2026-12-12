@@ -89,6 +89,22 @@ class StudyStateTests(unittest.TestCase):
     def stored(self):
         return json.loads(self.course_path.read_text(encoding="utf-8"))
 
+    def test_due_combines_topic_and_multiple_outcomes(self):
+        self.payload["topics"].append(dict(self.payload["topics"][0], id="decimals", title="小数"))
+        self.ready()
+        self.record()
+        self.record(dict(self.attempt, attempt_id="a", outcome="incorrect"))
+        self.record(dict(self.attempt, attempt_id="b", outcome="partially_correct"))
+        self.record(dict(self.attempt, attempt_id="c", topic_id="decimals", outcome="incorrect"))
+        before = self.course_path.read_bytes()
+        args = ["due", "--course", "math-5", "--through", "2026-10-06", "--outcome", "incorrect",
+                "--outcome", "partially_correct", "--topic"]
+        selected = self.cli(*args, "fractions")
+        self.assertEqual([item["attempt_id"] for item in selected["attempts"]], ["a", "b"])
+        self.cli(*args, "missing", expected=2)
+        self.cli(*args, "fractions", "--outcome", "other", expected=2)
+        self.assertEqual(self.course_path.read_bytes(), before)
+
     def test_due_includes_cutoff_and_excludes_future(self):
         self.ready()
         self.record()
