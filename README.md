@@ -148,3 +148,9 @@ python tools/study_state.py show --root study-data --learner demo --course math-
 Add `--since 2026-11-25` to a `due --through 2026-12-01` query to plan a week of review. Both dates are inclusive. Omit the start date to include older overdue records.
 
 Add `--topic fractions --outcome incorrect --outcome partially_correct` to a `due` command to review only missed or partially correct attempts on that topic within the selected dates. Omit the filters to see all due attempts.
+
+For a private workload overview, add `--counts-only` to `due`. It returns the cutoff, total attempts and daily counts for dates with matching records. The usual topic, outcome and date filters apply. Questions, answers and identifiers stay out of the output.
+
+```console
+python tools/study_state.py due --root records --learner demo --course math --through 2026-12-01 --counts-only
+```

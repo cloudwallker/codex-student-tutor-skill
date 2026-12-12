@@ -352,7 +352,7 @@ class Store:
                 "course": course_id, "topics_count": len(course["topics"]),
                 "attempts_count": len(course["attempts"])}
 
-    def due(self, course_id, through, since=None, topic=None, outcomes=None):
+    def due(self, course_id, through, since=None, topic=None, outcomes=None, counts_only=False):
         course = self.course(identifier(course_id, "course"), self.profile())
         if topic is not None and not any(item["id"] == topic for item in course["topics"]):
             raise StateError("该课程未收录指定的知识点。")
@@ -360,10 +360,16 @@ class Store:
         if since is not None and since > through:
             raise StateError("复习起始日期不能晚于截止日期。")
         first = since.isoformat() if since else datetime.date.min.isoformat()
-        items = [event for event in course["attempts"]
+        items = (event for event in course["attempts"]
                  if event.get("review_on") and first <= event["review_on"] <= cutoff
                  and (topic is None or event["topic_id"] == topic)
-                 and (not outcomes or event["outcome"] in outcomes)]
+                 and (not outcomes or event["outcome"] in outcomes))
+        if counts_only:
+            daily = {}
+            for event in items:
+                day = event["review_on"]
+                daily[day] = daily.get(day, 0) + 1
+            return {"through": cutoff, "total": sum(daily.values()), "daily": dict(sorted(daily.items()))}
         return {"course": course_id, "through": cutoff, "attempts": sorted(items, key=lambda item: item["review_on"])}
 
     def show(self, course_id, limit, topic=None):
@@ -403,6 +409,7 @@ def parser():
         elif command == "due":
             sub.add_argument("--course", required=True)
             sub.add_argument("--topic", help="只复习指定知识点")
+            sub.add_argument("--counts-only", action="store_true", help="只输出截止日、每日复习量和总数")
             sub.add_argument("--outcome", action="append", choices=sorted(OUTCOMES),
                              help="按作答结果筛选，可重复指定")
             sub.add_argument("--since", type=datetime.date.fromisoformat, help="复习起始日期（含当天）YYYY-MM-DD")
@@ -424,7 +431,7 @@ def main(argv=None):
         if args.command == "init":
             result = store.initialize(args.stage, args.grade)
         elif args.command == "due":
-            result = store.due(args.course, args.through, args.since, args.topic, args.outcome)
+            result = store.due(args.course, args.through, args.since, args.topic, args.outcome, args.counts_only)
         elif args.command == "update-profile":
             result = store.update_profile(args.stage, args.grade)
         elif args.command in ("course", "record"):

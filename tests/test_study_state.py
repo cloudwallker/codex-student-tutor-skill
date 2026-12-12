@@ -89,6 +89,20 @@ class StudyStateTests(unittest.TestCase):
     def stored(self):
         return json.loads(self.course_path.read_text(encoding="utf-8"))
 
+    def test_daily_counts_are_filtered_and_do_not_expose_answers(self):
+        self.ready()
+        self.record()
+        self.record(dict(self.attempt, attempt_id="a", review_on="2026-10-04"))
+        self.record(dict(self.attempt, attempt_id="b", review_on="2026-10-04"))
+        self.record(dict(self.attempt, attempt_id="c", outcome="incorrect"))
+        before = self.course_path.read_bytes()
+        args = ["due", "--course", "math-5", "--through", "2026-10-06", "--counts-only", "--topic", "fractions"]
+        result = self.cli(*args, "--outcome", "correct")
+        self.assertEqual(result, {"through": "2026-10-06", "total": 3, "daily": {"2026-10-04": 2, "2026-10-06": 1}})
+        self.assertEqual(list(result["daily"]), ["2026-10-04", "2026-10-06"])
+        self.assertEqual(self.cli(*args, "--outcome", "partially_correct")["daily"], {})
+        self.assertEqual(self.course_path.read_bytes(), before)
+
     def test_due_combines_topic_and_multiple_outcomes(self):
         self.payload["topics"].append(dict(self.payload["topics"][0], id="decimals", title="小数"))
         self.ready()

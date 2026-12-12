@@ -148,3 +148,9 @@ python tools/study_state.py show --root study-data --learner demo --course math-
 给 `due --through 2026-12-01` 加上 `--since 2026-11-25` 可查看一周内的复习安排，起止日都计入。省略起始日会一并列出更早的逾期记录。
 
 在 `due` 命令中加上 `--topic fractions --outcome incorrect --outcome partially_correct`，可集中复习所选日期范围内该知识点的错题和部分答对的题目。不填筛选项时仍返回全部到期作答。
+
+在 `due` 后加 `--counts-only`，按天查看复习量。输出仅含截止日、作答总数和有匹配记录的日期及次数，不含题目、答案或档案编号。可同时按日期、知识点和作答结果筛选。
+
+```console
+python tools/study_state.py due --root records --learner demo --course math --through 2026-12-01 --counts-only
+```
