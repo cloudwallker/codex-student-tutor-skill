@@ -154,3 +154,7 @@ python tools/study_state.py show --root study-data --learner demo --course math-
 ```console
 python tools/study_state.py due --root records --learner demo --course math --through 2026-12-01 --counts-only
 ```
+
+## 按知识点安排复习
+
+给 `study_state.py due` 加上 `--by-topic`，查看每个知识点的最早复习日期、待复习作答数和结果分布。优先列出日期早的知识点，同日先列作答较多的。日期和结果筛选在分组前生效。输出保留知识点编号，省略题目和答案。

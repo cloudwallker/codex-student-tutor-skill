@@ -154,3 +154,7 @@ For a private workload overview, add `--counts-only` to `due`. It returns the cu
 ```console
 python tools/study_state.py due --root records --learner demo --course math --through 2026-12-01 --counts-only
 ```
+
+## Plan review by topic
+
+Add `--by-topic` to `study_state.py due` to see the first due date, attempt count and outcome distribution per topic. Earlier dates come first, then larger workloads. Date and outcome filters apply before grouping. The report contains topic IDs and omits question and answer text.

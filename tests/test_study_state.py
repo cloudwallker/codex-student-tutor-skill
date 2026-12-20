@@ -103,6 +103,20 @@ class StudyStateTests(unittest.TestCase):
         self.assertEqual(self.cli(*args, "--outcome", "partially_correct")["daily"], {})
         self.assertEqual(self.course_path.read_bytes(), before)
 
+    def test_review_topics_order_by_earliest_due_and_omit_answers(self):
+        self.payload["topics"].append(dict(self.payload["topics"][0], id="decimals", title="小数"))
+        self.ready()
+        self.record()
+        self.record(dict(self.attempt, attempt_id="a", outcome="incorrect"))
+        self.record(dict(self.attempt, attempt_id="b", topic_id="decimals", review_on="2026-10-04"))
+        args = ["due", "--course", "math-5", "--through", "2026-10-06", "--by-topic"]
+        items = self.cli(*args)["topics"]
+        self.assertEqual([row["topic_id"] for row in items], ["decimals", "fractions"])
+        self.assertEqual(items[1], {"topic_id": "fractions", "first_due": "2026-10-06", "total": 2,
+                                    "outcomes": {"correct": 1, "incorrect": 1}})
+        self.assertEqual(self.cli(*args, "--since", "2026-10-05")["topics"], items[1:])
+        self.cli(*args, "--counts-only", expected=2)
+
     def test_due_combines_topic_and_multiple_outcomes(self):
         self.payload["topics"].append(dict(self.payload["topics"][0], id="decimals", title="小数"))
         self.ready()
